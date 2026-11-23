@@ -109,6 +109,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="short_help">Három szám beírásával és a beviteli mezőben az Enter megnyomásával megkapod az aránypár eddig ismeretlen negyedik számát.\n\nAz utolsó üresen hagyott beviteli mező értéke kerül kiszámításra.\n\nA beviteli mezőben Enter -t érintve a fókusz a következő beviteli mezőre kerül.\n\nAz [x] gomb törli ezt a számot, míg a [Töröl] gomb egyszerre az összes számot.\n\nA képernyő váltásához használd az alsó navigációs sávot.</string>
     <string name="hide_help_description">Elrejti az alábbi súgót.</string>
     <string name="entering_data_and_comments">Adatok szerkesztése és számítások</string>
+    <string name="unnamed_proportionality">névtelen arányosság</string>
     <string name="save_graph_to_gallery">Grafikon mentése</string>
     <string name="results_send">Küldés</string>
     <string name="results_save">Mentés</string>

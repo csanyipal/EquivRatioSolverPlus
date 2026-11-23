@@ -200,6 +200,7 @@ fun MainScreen() {
     var operationOperand by rememberSaveable { mutableStateOf("") }
     var operationNote by rememberSaveable { mutableStateOf("") }
     var operationDisplayText by rememberSaveable { mutableStateOf<String?>(null) }
+    var proportionalityName by rememberSaveable { mutableStateOf("") }
     var manualDialogVisible by remember { mutableStateOf(false) }
     var theoryDialogVisible by remember { mutableStateOf(false) }
     var storeDialogVisible by remember { mutableStateOf(false) }
@@ -237,6 +238,7 @@ fun MainScreen() {
     }
     fun updateInput(index: Int, value: String) {
         operationDisplayText = null
+        proportionalityName = ""
         setInput(index, value)
         val missingIndex = calculatedIndex
         if (missingIndex != null && index != missingIndex) {
@@ -292,6 +294,9 @@ fun MainScreen() {
         try {
             if (savedRatiosDatabase.delete(ratio.name)) {
                 savedRatios = savedRatiosDatabase.getAll()
+                if (proportionalityName == ratio.name) {
+                    proportionalityName = ""
+                }
                 Toast.makeText(context, ratioDeletedMessage, Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(context, ratioDeleteFailedMessage, Toast.LENGTH_SHORT).show()
@@ -318,6 +323,7 @@ fun MainScreen() {
         operationOperand = ratio.operationOperand
         operationNote = ratio.operationNote
         operationDisplayText = ratio.operationDisplayText
+        proportionalityName = ratio.name
         restoreDialogVisible = false
     }
     val activity = context as? Activity
@@ -641,6 +647,12 @@ fun MainScreen() {
                 fontWeight = FontWeight.Bold,
                 fontStyle = FontStyle.Italic
             )
+            Text(
+                text = proportionalityName.ifBlank {
+                    stringResource(R.string.unnamed_proportionality)
+                },
+                style = MaterialTheme.typography.titleMedium
+            )
             }
             val fields = listOf(
                 Triple(y1, R.string.y1_hint, "y₁"),
@@ -667,6 +679,7 @@ fun MainScreen() {
                     onDone = { handleDone(index) },
                     onDelete = {
                         if (calculatedIndex != index) {
+                            proportionalityName = ""
                             setInput(index, "")
                         }
                     }
@@ -850,6 +863,7 @@ fun MainScreen() {
                                 y2 = ""
                                 x2 = ""
                                 calculatedIndex = null
+                                proportionalityName = ""
                             }
                             ConfirmationAction.ChangeProportionality -> {
                                 y1 = ""
@@ -857,6 +871,7 @@ fun MainScreen() {
                                 y2 = ""
                                 x2 = ""
                                 calculatedIndex = null
+                                proportionalityName = ""
                                 toggleProportionality()
                             }
                             ConfirmationAction.Restore -> refreshSavedRatios()
@@ -996,6 +1011,7 @@ fun MainScreen() {
                                 )
                             )
                             storeDialogVisible = false
+                            proportionalityName = name
                             Toast.makeText(context, storedMessage, Toast.LENGTH_SHORT).show()
                         } catch (_: SQLiteException) {
                             Toast.makeText(

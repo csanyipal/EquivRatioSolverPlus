@@ -108,6 +108,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="short_help">By entering three numbers and pressing Enter in the input field, you will get the previously unknown fourth number of the ratio pair.\n\nThe value of the last input field left blank will be calculated.\n\nWhen you tap Enter in an input field, the focus moves to the next input field.\n\nThe [x] key deletes this number, while the [Del] key deletes all numbers at once.\n\nUse the bottom navigation bar to switch screens.</string>
     <string name="hide_help_description">Hides the help below.</string>
     <string name="entering_data_and_comments">Data editing &amp; Calculations</string>
+    <string name="unnamed_proportionality">unnamed proportionality</string>
     <string name="save_graph_to_gallery">Save Graph</string>
     <string name="results_send">Send</string>
     <string name="results_save">Save</string>
