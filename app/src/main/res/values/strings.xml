@@ -67,6 +67,12 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="settings_angle_degrees_minutes">Degrees and minutes</string>
     <string name="settings_angle_degrees_minutes_seconds">Degrees, minutes and seconds</string>
     <string name="settings_angle_radians">Radians</string>
+    <string name="stored_proportionalities_transfer_title">Importing and exporting stored proportions</string>
+    <string name="stored_proportionalities_export">Export</string>
+    <string name="stored_proportionalities_import">Import</string>
+    <string name="stored_proportionalities_exported">Stored proportions exported to Documents/EquivRatioSolverPlus.</string>
+    <string name="stored_proportionalities_imported">%1$d proportions imported. Imported entries replace existing entries with the same name.</string>
+    <string name="stored_proportionalities_transfer_failed">Could not import or export the stored proportions. Check the selected file and available storage.</string>
     <string name="startup_notice_title">License notice</string>
     <string name="startup_notice_message">Copyright 2026 Csányi Pál.\n\nThe source code of Equiv Ratio Solver Plus is licensed under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). It may be redistributed and modified under that license and is provided without warranty; see COPYING for the full license.\n\nThe images, launcher icon components, and HTML documentation are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0). Please credit Csányi Pál, link to the license, indicate changes, and share adaptations under the same license; see LICENSE for details.\n\nCC BY-SA 4.0 is one-way compatible with GPL version 3. The combined work may be distributed under GPL version 3 provided the CC BY-SA 4.0 attribution and ShareAlike terms are also respected.</string>
     <string name="startup_notice_acknowledge">OK</string>

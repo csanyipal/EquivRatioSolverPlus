@@ -15,6 +15,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import java.io.File
 
 data class SavedRatio(
     val name: String,
@@ -33,6 +34,8 @@ data class SavedRatio(
 
 class SavedRatiosDatabase(context: Context) :
     SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+
+    private val appContext = context.applicationContext
 
     override fun onCreate(database: SQLiteDatabase) {
         database.execSQL(
@@ -71,6 +74,38 @@ class SavedRatiosDatabase(context: Context) :
         require(ratio.calculatedIndex in 0..3)
         require(ratio.operationVariableIndex in 0..3)
         require(ratio.operationIndex in 0..3)
+        writeRatio(writableDatabase, ratio)
+    }
+
+    fun exportTo(destination: File) {
+        readableDatabase.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { }
+        close()
+        appContext.getDatabasePath(DATABASE_NAME).copyTo(destination, overwrite = true)
+    }
+
+    fun importFrom(source: File): Int {
+        val importedDatabase = SQLiteDatabase.openDatabase(
+            source.absolutePath,
+            null,
+            SQLiteDatabase.OPEN_READONLY
+        )
+        val ratios = importedDatabase.use { readRatios(it) }
+        val database = writableDatabase
+        database.beginTransaction()
+        try {
+            ratios.forEach { writeRatio(database, it) }
+            database.setTransactionSuccessful()
+        } finally {
+            database.endTransaction()
+        }
+        return ratios.size
+    }
+
+    private fun writeRatio(database: SQLiteDatabase, ratio: SavedRatio) {
+        require(ratio.values.size == 4)
+        require(ratio.calculatedIndex in 0..3)
+        require(ratio.operationVariableIndex in 0..3)
+        require(ratio.operationIndex in 0..3)
         val values = ContentValues().apply {
             put(COLUMN_NAME, ratio.name)
             put(COLUMN_INVERSE, if (ratio.inverse) 1 else 0)
@@ -90,7 +125,6 @@ class SavedRatiosDatabase(context: Context) :
             ratio.operationDisplayText?.let { put(COLUMN_OPERATION_DISPLAY_TEXT, it) }
                 ?: putNull(COLUMN_OPERATION_DISPLAY_TEXT)
         }
-        val database = writableDatabase
         val updated = database.update(
             TABLE_NAME,
             values,
@@ -159,6 +193,74 @@ class SavedRatiosDatabase(context: Context) :
     private fun android.database.Cursor.getNullableString(column: String): String? {
         val index = getColumnIndexOrThrow(column)
         return if (isNull(index)) null else getString(index)
+    }
+
+    private fun readRatios(database: SQLiteDatabase): List<SavedRatio> {
+        val columns = database.rawQuery("PRAGMA table_info($TABLE_NAME)", null).use { cursor ->
+            buildSet {
+                val nameIndex = cursor.getColumnIndexOrThrow("name")
+                while (cursor.moveToNext()) add(cursor.getString(nameIndex))
+            }
+        }
+        val requiredColumns = setOf(
+            COLUMN_NAME,
+            COLUMN_INVERSE,
+            COLUMN_Y1,
+            COLUMN_X1,
+            COLUMN_Y2,
+            COLUMN_X2,
+            COLUMN_CALCULATED_INDEX,
+            COLUMN_Y_COMMENTS,
+            COLUMN_X_COMMENTS,
+            COLUMN_OPERATION_VARIABLE,
+            COLUMN_OPERATION_INDEX,
+            COLUMN_OPERATION_OPERAND,
+            COLUMN_OPERATION_RESULT,
+            COLUMN_OPERATION_NOTE
+        )
+        require(columns.containsAll(requiredColumns)) {
+            "The selected file is not a saved proportionalities database."
+        }
+        return database.query(
+            TABLE_NAME,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "$COLUMN_NAME COLLATE NOCASE ASC"
+        ).use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow(COLUMN_NAME)
+            val inverseIndex = cursor.getColumnIndexOrThrow(COLUMN_INVERSE)
+            val calculatedIndexIndex = cursor.getColumnIndexOrThrow(COLUMN_CALCULATED_INDEX)
+            val operationVariableIndex = cursor.getColumnIndexOrThrow(COLUMN_OPERATION_VARIABLE)
+            val operationIndex = cursor.getColumnIndexOrThrow(COLUMN_OPERATION_INDEX)
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        SavedRatio(
+                            name = cursor.getString(nameIndex),
+                            inverse = cursor.getInt(inverseIndex) != 0,
+                            values = listOf(COLUMN_Y1, COLUMN_X1, COLUMN_Y2, COLUMN_X2)
+                                .map { cursor.getString(cursor.getColumnIndexOrThrow(it)) },
+                            calculatedIndex = cursor.getInt(calculatedIndexIndex),
+                            yComments = cursor.getNullableString(COLUMN_Y_COMMENTS).orEmpty(),
+                            xComments = cursor.getNullableString(COLUMN_X_COMMENTS).orEmpty(),
+                            operationVariableIndex = cursor.getInt(operationVariableIndex),
+                            operationIndex = cursor.getInt(operationIndex),
+                            operationOperand = cursor.getNullableString(COLUMN_OPERATION_OPERAND).orEmpty(),
+                            operationResult = cursor.getNullableString(COLUMN_OPERATION_RESULT)?.toDoubleOrNull(),
+                            operationNote = cursor.getNullableString(COLUMN_OPERATION_NOTE).orEmpty(),
+                            operationDisplayText = if (COLUMN_OPERATION_DISPLAY_TEXT in columns) {
+                                cursor.getNullableString(COLUMN_OPERATION_DISPLAY_TEXT)
+                            } else {
+                                null
+                            }
+                        )
+                    )
+                }
+            }
+        }
     }
 
     private companion object {

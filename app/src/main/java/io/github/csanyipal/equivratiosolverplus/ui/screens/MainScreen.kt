@@ -11,8 +11,10 @@
 package io.github.csanyipal.equivratiosolverplus.ui.screens
 
 import android.app.Activity
+import android.Manifest
 import android.content.Intent
 import android.database.sqlite.SQLiteException
+import android.content.ContentValues
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.Bitmap
@@ -26,6 +28,9 @@ import android.webkit.WebSettings
 import android.webkit.WebResourceRequest
 import android.widget.Toast
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -112,8 +117,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import java.util.Locale
+import java.io.File
+import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import io.github.csanyipal.equivratiosolverplus.R
@@ -290,6 +298,138 @@ fun MainScreen() {
             Toast.makeText(context, storeFailureMessage, Toast.LENGTH_SHORT).show()
         }
     }
+    var legacyExportPermissionGranted by remember { mutableStateOf(false) }
+    val legacyExportPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            legacyExportPermissionGranted = true
+        } else {
+            Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            var importFile: File? = null
+            try {
+                val file = File.createTempFile(
+                    "stored-proportionalities-import-",
+                    ".sqlite3",
+                    context.cacheDir
+                )
+                importFile = file
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    file.outputStream().use(input::copyTo)
+                } ?: throw IOException("Could not read the selected database.")
+                val count = savedRatiosDatabase.importFrom(file)
+                savedRatios = savedRatiosDatabase.getAll()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.stored_proportionalities_imported, count),
+                    Toast.LENGTH_LONG
+                ).show()
+            } catch (_: IOException) {
+                Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+            } catch (_: SQLiteException) {
+                Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+            } catch (_: IllegalArgumentException) {
+                Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+            } catch (_: SecurityException) {
+                Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+            } finally {
+                importFile?.delete()
+            }
+        }
+    }
+    fun exportStoredProportionalities() {
+        if (
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            legacyExportPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            return
+        }
+        val language = context.getSharedPreferences(PREFERENCES_NAME, Activity.MODE_PRIVATE)
+            .getString(LANGUAGE_KEY, "en") ?: "en"
+        val timestamp = LocalDateTime.now().format(
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.MEDIUM)
+                .withLocale(Locale.forLanguageTag(language))
+        ).replace(Regex("[^A-Za-z0-9]"), "-")
+            .replace(Regex("-+"), "-")
+            .trim('-')
+        val fileName = "SQLite_StoredProportionalities_$timestamp.sqlite3"
+        var tempFile: File? = null
+        try {
+            val exportFile = File.createTempFile(
+                "stored-proportionalities-export-",
+                ".sqlite3",
+                context.cacheDir
+            )
+            tempFile = exportFile
+            savedRatiosDatabase.exportTo(exportFile)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "application/vnd.sqlite3")
+                    put(
+                        MediaStore.MediaColumns.RELATIVE_PATH,
+                        "${Environment.DIRECTORY_DOCUMENTS}/EquivRatioSolverPlus"
+                    )
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val uri = context.contentResolver.insert(
+                    MediaStore.Files.getContentUri("external"),
+                    values
+                ) ?: throw IOException("Could not create the exported database.")
+                var published = false
+                try {
+                    context.contentResolver.openOutputStream(uri)?.use { output ->
+                        exportFile.inputStream().use { input -> input.copyTo(output) }
+                    } ?: throw IOException("Could not write the exported database.")
+                    val updated = ContentValues().apply {
+                        put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    }
+                    if (context.contentResolver.update(uri, updated, null, null) != 1) {
+                        throw IOException("Could not publish the exported database.")
+                    }
+                    published = true
+                    Toast.makeText(context, R.string.stored_proportionalities_exported, Toast.LENGTH_LONG).show()
+                } finally {
+                    if (!published) context.contentResolver.delete(uri, null, null)
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                val destinationDirectory = File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+                    "EquivRatioSolverPlus"
+                )
+                if (!destinationDirectory.isDirectory && !destinationDirectory.mkdirs()) {
+                    throw IOException("Could not create the export directory.")
+                }
+                exportFile.copyTo(File(destinationDirectory, fileName), overwrite = false)
+                Toast.makeText(context, R.string.stored_proportionalities_exported, Toast.LENGTH_LONG).show()
+            }
+        } catch (_: IOException) {
+            Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+        } catch (_: SQLiteException) {
+            Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+        } catch (_: SecurityException) {
+            Toast.makeText(context, R.string.stored_proportionalities_transfer_failed, Toast.LENGTH_LONG).show()
+        } finally {
+            tempFile?.delete()
+        }
+    }
+    LaunchedEffect(legacyExportPermissionGranted) {
+        if (legacyExportPermissionGranted) {
+            legacyExportPermissionGranted = false
+            exportStoredProportionalities()
+        }
+    }
     fun deleteSavedRatio(ratio: SavedRatio) {
         try {
             if (savedRatiosDatabase.delete(ratio.name)) {
@@ -432,7 +572,11 @@ fun MainScreen() {
                             onDismissRequest = {},
                             title = { Text(text = stringResource(R.string.settings_title)) },
                             text = {
-                                Column {
+                                Column(
+                                    modifier = Modifier
+                                        .heightIn(max = 480.dp)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
                                     Text(
                                         text = stringResource(R.string.settings_graph_decimal_places),
                                         style = MaterialTheme.typography.titleMedium
@@ -519,6 +663,26 @@ fun MainScreen() {
                                                 stringResource(R.string.language_hungarian)
                                             }
                                         )
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.stored_proportionalities_transfer_title),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Button(onClick = { exportStoredProportionalities() }) {
+                                        Text(stringResource(R.string.stored_proportionalities_export))
+                                    }
+                                    Button(
+                                        onClick = {
+                                            importLauncher.launch(
+                                                arrayOf(
+                                                    "application/vnd.sqlite3",
+                                                    "application/octet-stream",
+                                                    "application/x-sqlite3"
+                                                )
+                                            )
+                                        }
+                                    ) {
+                                        Text(stringResource(R.string.stored_proportionalities_import))
                                     }
                                 }
                             },
