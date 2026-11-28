@@ -120,5 +120,6 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="save_graph_to_gallery">Grafikon mentése</string>
     <string name="results_send">Küldés</string>
     <string name="results_save">Mentés</string>
+    <string name="results_actions_subtitle">Az arányosság jellemzőinek küldése vagy mentése</string>
     <string name="close">Bezárás</string>
 </resources>

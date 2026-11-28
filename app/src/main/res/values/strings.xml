@@ -119,5 +119,6 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="save_graph_to_gallery">Save Graph</string>
     <string name="results_send">Send</string>
     <string name="results_save">Save</string>
+    <string name="results_actions_subtitle">Send or Save Proportionality Characteristics</string>
     <string name="close">Close</string>
 </resources>

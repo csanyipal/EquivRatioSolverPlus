@@ -1994,53 +1994,6 @@ private fun ResultScreen(
             }
             Spacer(Modifier.padding(4.dp))
             Text(calculatedProperties)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, exportReport)
-                            },
-                            "Send proportionality"
-                        )
-                    )
-                }) { Text(stringResource(R.string.results_send)) }
-                Button(onClick = {
-                    val resolver = context.contentResolver
-                    val timestamp = DateTimeFormatter
-                        .ofPattern("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
-                        .format(LocalDateTime.now())
-                    val metadata = android.content.ContentValues().apply {
-                        put(MediaStore.Files.FileColumns.DISPLAY_NAME, "equiv-ratio-result-$timestamp.txt")
-                        put(MediaStore.Files.FileColumns.MIME_TYPE, "text/plain")
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            put(
-                                MediaStore.Files.FileColumns.RELATIVE_PATH,
-                                Environment.DIRECTORY_DOCUMENTS + "/EquivRatioSolverPlus"
-                            )
-                            put(MediaStore.Files.FileColumns.IS_PENDING, 1)
-                        }
-                    }
-                    val uri = resolver.insert(MediaStore.Files.getContentUri("external"), metadata)
-                    val saved = uri?.let {
-                        resolver.openOutputStream(it)?.use { output ->
-                            output.write(exportReport.toByteArray())
-                        }
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            metadata.clear()
-                            metadata.put(MediaStore.Files.FileColumns.IS_PENDING, 0)
-                            resolver.update(it, metadata, null, null)
-                        }
-                        true
-                    } == true
-                    Toast.makeText(
-                        context,
-                        if (saved) saveSucceededMessage else saveFailedMessage,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }) { Text(stringResource(R.string.results_save)) }
-            }
             Spacer(Modifier.padding(8.dp))
             Text(
                 text = stringResource(R.string.result_notes_title),
@@ -2087,6 +2040,67 @@ private fun ResultScreen(
                     }
                 }
             )
+            Spacer(Modifier.padding(8.dp))
+            Text(
+                text = stringResource(R.string.results_actions_subtitle),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        context.startActivity(
+                            Intent.createChooser(
+                                Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, exportReport)
+                                },
+                                "Send proportionality"
+                            )
+                        )
+                    }
+                ) { Text(stringResource(R.string.results_send)) }
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        val resolver = context.contentResolver
+                        val timestamp = DateTimeFormatter
+                            .ofPattern("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
+                            .format(LocalDateTime.now())
+                        val metadata = android.content.ContentValues().apply {
+                            put(MediaStore.Files.FileColumns.DISPLAY_NAME, "equiv-ratio-result-$timestamp.txt")
+                            put(MediaStore.Files.FileColumns.MIME_TYPE, "text/plain")
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                put(
+                                    MediaStore.Files.FileColumns.RELATIVE_PATH,
+                                    Environment.DIRECTORY_DOCUMENTS + "/EquivRatioSolverPlus"
+                                )
+                                put(MediaStore.Files.FileColumns.IS_PENDING, 1)
+                            }
+                        }
+                        val uri = resolver.insert(MediaStore.Files.getContentUri("external"), metadata)
+                        val saved = uri?.let {
+                            resolver.openOutputStream(it)?.use { output ->
+                                output.write(exportReport.toByteArray())
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                metadata.clear()
+                                metadata.put(MediaStore.Files.FileColumns.IS_PENDING, 0)
+                                resolver.update(it, metadata, null, null)
+                            }
+                            true
+                        } == true
+                        Toast.makeText(
+                            context,
+                            if (saved) saveSucceededMessage else saveFailedMessage,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                ) { Text(stringResource(R.string.results_save)) }
+            }
         }
     }
 }
