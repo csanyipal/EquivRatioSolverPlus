@@ -96,6 +96,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="navigation_operation">Operation</string>
     <string name="operation_title">Mathematical operation on one of the variables of the calculated proportionality</string>
     <string name="operation_selection_subtitle">Selecting one of the variables in the proportionality and the mathematical operation, then performing the operation</string>
+    <string name="operation_operand_subtitle">Entering the operand and optionally it\'s notes</string>
     <string name="operation_operand_label">Operand</string>
     <string name="operation_note_label">Operand Note</string>
     <string name="operation_result_label">Result</string>

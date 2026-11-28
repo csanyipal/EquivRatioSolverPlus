@@ -1742,6 +1742,10 @@ private fun OperationScreen(
                     }
                 }
             }
+            Text(
+                text = stringResource(R.string.operation_operand_subtitle),
+                style = MaterialTheme.typography.titleMedium
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
