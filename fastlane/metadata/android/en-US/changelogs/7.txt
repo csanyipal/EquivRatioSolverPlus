@@ -1,0 +1,7 @@
+- Added a new name subheading beneath 'Data editing & Calculations' on Screen 1
+- Added localized Export and Import controls to Settings
+- Added subtitle above Screen 1’s three buttons
+- On Screen 3, moved two buttons below note fields, place subtitle above them
+- On Screen 4, added subtitle above variable and operation selectors
+- Added subtitle above Screen 4’s operand and note fields 
+- Added subheading above Screen 4’s editable result field
