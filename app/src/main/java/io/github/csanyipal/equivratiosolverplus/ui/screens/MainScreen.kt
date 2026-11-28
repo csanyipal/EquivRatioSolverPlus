@@ -851,6 +851,10 @@ fun MainScreen() {
                 Spacer(modifier = Modifier.padding(2.dp))
             }
             if (!isKeyboardVisible) {
+                Text(
+                    text = stringResource(R.string.proportionality_actions_subtitle),
+                    style = MaterialTheme.typography.titleMedium
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)

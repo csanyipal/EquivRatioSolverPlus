@@ -31,6 +31,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="store_button">Store</string>
     <string name="restore_button">Restore</string>
     <string name="delete_all_button">Del</string>
+    <string name="proportionality_actions_subtitle">Save, Load, or Delete Proportions</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_privacy_policies">Privacy policies</string>
     <string name="menu_software_license">Software license</string>

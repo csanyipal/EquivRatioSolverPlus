@@ -32,6 +32,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="store_button">Tárol</string>
     <string name="restore_button">Betölt</string>
     <string name="delete_all_button">Töröl</string>
+    <string name="proportionality_actions_subtitle">Arányosság tárolása, betöltése vagy törlése</string>
     <string name="menu_settings">Beállítások</string>
     <string name="menu_privacy_policies">Adatvédelmi szabályzatok</string>
     <string name="menu_software_license">Használati feltételek</string>
