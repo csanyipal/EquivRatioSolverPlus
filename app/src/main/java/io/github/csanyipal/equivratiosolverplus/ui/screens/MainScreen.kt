@@ -1694,6 +1694,10 @@ private fun OperationScreen(
             }
         }
         if (hasCalculatedValues) {
+            Text(
+                text = stringResource(R.string.operation_selection_subtitle),
+                style = MaterialTheme.typography.titleMedium
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
