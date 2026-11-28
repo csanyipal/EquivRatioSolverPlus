@@ -98,6 +98,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="operation_title">Matematikai művelet a kiszámolt arányosság egyik változóján</string>
     <string name="operation_selection_subtitle">Az arányosság egyik változójának, és a matematikai művelet kiválasztása, majd elvégzése</string>
     <string name="operation_operand_subtitle">Az operandus és esetleges jegyzetének bevitele</string>
+    <string name="operation_result_subtitle">Az eredmény szerkesztése, küldése és mentése</string>
     <string name="operation_operand_label">Operandus</string>
     <string name="operation_note_label">Operandus jegyzete</string>
     <string name="operation_result_label">Eredmény</string>

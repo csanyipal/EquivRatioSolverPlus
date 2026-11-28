@@ -1800,6 +1800,10 @@ private fun OperationScreen(
                     Text("⌧")
                 }
             }
+            Text(
+                text = stringResource(R.string.operation_result_subtitle),
+                style = MaterialTheme.typography.titleMedium
+            )
             OutlinedTextField(
                 value = displayText ?: generatedOperationText,
                 onValueChange = onDisplayTextChange,
