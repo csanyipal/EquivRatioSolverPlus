@@ -8,6 +8,37 @@
 **further mathematical processing** of one of the calculated proportionality variables, **saving** or **sending** the result, and a **comprehensive 
 guide** to the theory of proportionality in text and images.
 
+## Screenshots
+<p align="center">
+  <img src="screenshots/01-1old-picisugo.jpg" width="180">
+  <img src="screenshots/02-1old-uresmezok.jpg" width="180">
+  <img src="screenshots/03-1old-earanypelda.jpg" width="180">
+  <img src="screenshots/04-2old-earanygrafikon.jpg" width="180">
+  <img src="screenshots/05-3old-eredmjellem.jpg" width="180">
+</p>
+
+<p align="center">
+  <img src="screenshots/06-4old-muveredmenye-01.jpg" width="180">
+  <img src="screenshots/07-4old-muveredmenye-02.jpg" width="180">
+  <img src="screenshots/08-kezikonyv.jpg" width="180">
+  <img src="screenshots/09-elmelet-01.jpg" width="180">
+  <img src="screenshots/10-elmelet-02.jpg" width="180">
+</p>
+
+<p align="center">
+  <img src="screenshots/11-elmelet-03.jpg" width="180">
+  <img src="screenshots/12-beallitasok-01.jpg" width="180">
+  <img src="screenshots/13-beallitasok-02.jpg" width="180">
+  <img src="screenshots/14-1old-faranypelda.jpg" width="180">
+  <img src="screenshots/15-1old-faranypelda.jpg" width="180">
+</p>
+
+<p align="center">
+  <img src="screenshots/16-3old-eredmjellem.jpg" width="180">
+  <img src="screenshots/17-4old-muveredmenye-01.jpg" width="180">
+  <img src="screenshots/18-4old-muveredmenye-02.jpg" width="180">
+</p>
+
 ## License
 
 EquivRatioSolverPlus is **free software**. Different parts of the project are released under different free licenses, as described in the [`LICENSE`](LICENSE) file:
