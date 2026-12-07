@@ -64,6 +64,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="settings_title">Beállítások</string>
     <string name="settings_graph_decimal_places">A grafikon értékeinek tizedesjegyei</string>
     <string name="settings_decimal_places">Tizedesjegyek száma</string>
+    <string name="settings_input_font_size">Beviteli mezők betűmérete: %1$d sp</string>
     <string name="settings_angle_format">A hajlásszög formátuma</string>
     <string name="settings_angle_degrees">Fok</string>
     <string name="settings_angle_degrees_minutes">Fok és szögperc</string>

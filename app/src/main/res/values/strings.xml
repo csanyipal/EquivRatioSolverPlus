@@ -63,6 +63,7 @@ You should have received a copy of the GNU General Public License along with Equ
     <string name="settings_title">Settings</string>
     <string name="settings_graph_decimal_places">Decimal places for graph values</string>
     <string name="settings_decimal_places">Decimal places</string>
+    <string name="settings_input_font_size">Input field font size: %1$d sp</string>
     <string name="settings_angle_format">Inclination angle format</string>
     <string name="settings_angle_degrees">Degrees</string>
     <string name="settings_angle_degrees_minutes">Degrees and minutes</string>

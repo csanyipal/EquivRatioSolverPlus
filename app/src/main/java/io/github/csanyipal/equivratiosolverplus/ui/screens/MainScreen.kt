@@ -62,6 +62,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.NavigationBar
@@ -101,6 +102,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -186,6 +188,13 @@ fun MainScreen() {
         mutableStateOf(
             context.getSharedPreferences(PREFERENCES_NAME, Activity.MODE_PRIVATE)
                 .getString(ANGLE_UNIT_KEY, AngleUnit.DEGREES.name) ?: AngleUnit.DEGREES.name
+        )
+    }
+    var inputFontSize by remember {
+        mutableStateOf(
+            context.getSharedPreferences(PREFERENCES_NAME, Activity.MODE_PRIVATE)
+                .getInt(INPUT_FONT_SIZE_KEY, DEFAULT_INPUT_FONT_SIZE)
+                .coerceIn(MIN_INPUT_FONT_SIZE, MAX_INPUT_FONT_SIZE)
         )
     }
     var helpHidden by remember {
@@ -599,6 +608,22 @@ fun MainScreen() {
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                                     )
                                     Text(
+                                        text = stringResource(R.string.settings_input_font_size, inputFontSize),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Slider(
+                                        value = inputFontSize.toFloat(),
+                                        onValueChange = { value ->
+                                            inputFontSize = value.toInt()
+                                            context.getSharedPreferences(PREFERENCES_NAME, Activity.MODE_PRIVATE)
+                                                .edit()
+                                                .putInt(INPUT_FONT_SIZE_KEY, inputFontSize)
+                                                .apply()
+                                        },
+                                        valueRange = MIN_INPUT_FONT_SIZE.toFloat()..MAX_INPUT_FONT_SIZE.toFloat(),
+                                        steps = MAX_INPUT_FONT_SIZE - MIN_INPUT_FONT_SIZE - 1
+                                    )
+                                    Text(
                                         text = stringResource(R.string.settings_angle_format),
                                         style = MaterialTheme.typography.titleMedium
                                     )
@@ -827,6 +852,7 @@ fun MainScreen() {
             fields.forEachIndexed { index, (value, hintResource, variableLabel) ->
                 InputRow(
                     value = value,
+                    inputFontSize = inputFontSize,
                     onValueChange = { updateInput(index, it) },
                     readOnly = calculatedIndex == index,
                     hint = stringResource(hintResource),
@@ -932,7 +958,8 @@ fun MainScreen() {
                     xComments = it
                 },
                 decimalPlaces = decimalPlaces.toIntOrNull()?.coerceIn(0, 9) ?: 3,
-                angleUnit = angleUnit
+                angleUnit = angleUnit,
+                inputFontSize = inputFontSize
             )
         } else {
             OperationScreen(
@@ -965,7 +992,8 @@ fun MainScreen() {
                     operationNote = it
                 },
                 displayText = operationDisplayText,
-                onDisplayTextChange = { operationDisplayText = it }
+                onDisplayTextChange = { operationDisplayText = it },
+                inputFontSize = inputFontSize
             )
         }
     }
@@ -1069,6 +1097,7 @@ fun MainScreen() {
                         onValueChange = { storedRatioName = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.store_ratio_name_hint)) },
+                        textStyle = TextStyle(fontSize = inputFontSize.sp),
                         singleLine = true
                     )
                     val matchingRatios = savedRatios.filter {
@@ -1207,6 +1236,7 @@ fun MainScreen() {
                         onValueChange = { restoreSearchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.saved_ratios_search_hint)) },
+                        textStyle = TextStyle(fontSize = inputFontSize.sp),
                         singleLine = true
                     )
                     val matchingRatios = savedRatios.filter {
@@ -1602,6 +1632,10 @@ private const val HELP_HIDDEN_KEY = "help_hidden"
 private const val INVERSE_PROPORTIONALITY_KEY = "inverse_proportionality"
 private const val DECIMAL_PLACES_KEY = "graph_decimal_places"
 private const val ANGLE_UNIT_KEY = "graph_angle_unit"
+private const val INPUT_FONT_SIZE_KEY = "input_font_size"
+private const val DEFAULT_INPUT_FONT_SIZE = 16
+private const val MIN_INPUT_FONT_SIZE = 12
+private const val MAX_INPUT_FONT_SIZE = 32
 
 private enum class AngleUnit(val labelResource: Int) {
     DEGREES(R.string.settings_angle_degrees),
@@ -1627,7 +1661,8 @@ private fun OperationScreen(
     note: String,
     onNoteChange: (String) -> Unit,
     displayText: String?,
-    onDisplayTextChange: (String) -> Unit
+    onDisplayTextChange: (String) -> Unit,
+    inputFontSize: Int
 ) {
     val context = LocalContext.current
     val noteFocusRequester = remember { FocusRequester() }
@@ -1759,6 +1794,7 @@ private fun OperationScreen(
                     },
                     modifier = Modifier.weight(1f),
                     label = { Text(stringResource(R.string.operation_operand_label)) },
+                    textStyle = TextStyle(fontSize = inputFontSize.sp),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
@@ -1793,6 +1829,7 @@ private fun OperationScreen(
                             }
                         },
                     label = { Text(stringResource(R.string.operation_note_label)) },
+                    textStyle = TextStyle(fontSize = inputFontSize.sp),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
                 )
@@ -1809,6 +1846,7 @@ private fun OperationScreen(
                 onValueChange = onDisplayTextChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.operation_result_label)) },
+                textStyle = TextStyle(fontSize = inputFontSize.sp),
                 minLines = 2
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1921,7 +1959,8 @@ private fun ResultScreen(
     onYCommentsChange: (String) -> Unit,
     onXCommentsChange: (String) -> Unit,
     decimalPlaces: Int,
-    angleUnit: String
+    angleUnit: String,
+    inputFontSize: Int
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -2015,6 +2054,7 @@ private fun ResultScreen(
                 hint = stringResource(R.string.result_comment_y),
                 value = yComments,
                 onValueChange = onYCommentsChange,
+                inputFontSize = inputFontSize,
                 focusRequester = noteFocusRequesters[0],
                 bringIntoViewRequester = noteBringIntoViewRequesters[0],
                 onFocus = {
@@ -2036,6 +2076,7 @@ private fun ResultScreen(
                 hint = stringResource(R.string.result_comment_x),
                 value = xComments,
                 onValueChange = onXCommentsChange,
+                inputFontSize = inputFontSize,
                 focusRequester = noteFocusRequesters[1],
                 bringIntoViewRequester = noteBringIntoViewRequesters[1],
                 onFocus = {
@@ -2123,6 +2164,7 @@ private fun NoteInput(
     hint: String,
     value: String,
     onValueChange: (String) -> Unit,
+    inputFontSize: Int,
     focusRequester: FocusRequester,
     bringIntoViewRequester: BringIntoViewRequester,
     onFocus: () -> Unit,
@@ -2143,6 +2185,7 @@ private fun NoteInput(
                 },
             singleLine = true,
             placeholder = { Text(hint) },
+            textStyle = TextStyle(fontSize = inputFontSize.sp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                 onNext = { onDone() }
@@ -2662,6 +2705,7 @@ private fun LegalText(
 @OptIn(ExperimentalFoundationApi::class)
 private fun InputRow(
     value: String,
+    inputFontSize: Int,
     onValueChange: (String) -> Unit,
     readOnly: Boolean,
     hint: String,
@@ -2698,6 +2742,7 @@ private fun InputRow(
                 null
             },
             textStyle = TextStyle(
+                fontSize = inputFontSize.sp,
                 color = if (readOnly) {
                     MaterialTheme.colorScheme.primary
                 } else {
